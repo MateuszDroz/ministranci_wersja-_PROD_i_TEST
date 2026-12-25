@@ -2,6 +2,15 @@
 config.js
 .env
 
+# Ikony kopiowane przez build-config.mjs z ikony/prod albo ikony/test
+/apple-touch-icon.png
+/favicon-16.png
+/favicon-32.png
+/favicon.ico
+/icon-192.png
+/icon-512.png
+/ikona.png
+
 # Netlify / system
 .netlify/
 desktop.ini
