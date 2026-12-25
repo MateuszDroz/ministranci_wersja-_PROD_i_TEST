@@ -29,11 +29,9 @@ git checkout testing
 1. Otwórz `Strona kościół - TEST/Pliki GAS` i skopiuj zmieniony plik.
 2. script.google.com → projekt TEST → wklej kod.
 3. script.google.com → projekt PROD → wklej ten sam kod.
-4. **Klucze OneSignal są teraz w Script Properties, nie w kodzie.**
-   W każdym projekcie uruchom raz z edytora:
-   `ustawKluczeOneSignal("APP_ID_Z_TEGO_PROJEKTU", "REST_KEY_Z_TEGO_PROJEKTU")`
-   W projekcie TEST użyj App ID testowego, w PROD — produkcyjnego.
-   Bez tego krok push po prostu się nie wyśle (nic nie trafi do złego projektu).
+4. **Klucze OneSignal dobierają się same po środowisku** (ENV w Script Properties).
+   Kod jest identyczny w TEST i PROD — nie musisz dodawać właściwości ręcznie.
+   Opcjonalnie (jeśli chcesz nadpisać): `ustawKluczeOneSignal("APP_ID", "REST_KEY")`.
 5. Wdróż → Zarządzaj wdrożeniami → ołówek → Wersja: Nowa wersja → Wdróż.
    Link `/exec` zostaje ten sam.
 6. Sprawdź TEST. Dopiero potem PROD.
