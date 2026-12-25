@@ -22,8 +22,15 @@
   <script>
     window.OneSignalDeferred = window.OneSignalDeferred || [];
     OneSignalDeferred.push(async function(OneSignal) {
+      // config.js jest generowany z env (build-config.mjs). Gdy go brak,
+      // pokazujemy blad konfiguracji zamiast cichego wyjatku w konsoli.
+      var appId = (window.APP_CONFIG && window.APP_CONFIG.ONESIGNAL_APP_ID) || "";
+      if (!appId) {
+        console.error("[config] Brak ONESIGNAL_APP_ID - sprawdz zmienne srodowiska Netlify.");
+        return;
+      }
       await OneSignal.init({
-        appId: window.APP_CONFIG.ONESIGNAL_APP_ID,
+        appId: appId,
         serviceWorkerPath: "OneSignalSDKWorker.js",
         serviceWorkerParam: { scope: "/" },
         allowLocalhostAsSecureOrigin: true,
@@ -360,8 +367,26 @@
     }
 
     var frame = document.getElementById("gas-frame");
-    var baseSrc = window.APP_CONFIG.GAS_URL;
-    frame.src = baseSrc + "?deviceId=" + encodeURIComponent(deviceId);
+
+    // Jedno miejsce, w ktorym sprawdzamy konfiguracje z config.js.
+    function pokazBladKonfiguracji() {
+      var box = document.createElement("div");
+      box.setAttribute("role", "alert");
+      box.style.cssText = "position:fixed;inset:0;z-index:2147483647;display:flex;align-items:center;" +
+        "justify-content:center;padding:24px;text-align:center;background:#0a1628;color:#e8eef7;" +
+        "font:15px/1.5 'Segoe UI',Tahoma,sans-serif;";
+      box.textContent = "Brak konfiguracji aplikacji (config.js). " +
+        "Sprawdz zmienne srodowiska GAS_URL i ONESIGNAL_APP_ID w Netlify.";
+      if (document.body) document.body.appendChild(box);
+    }
+
+    var gasUrl = (window.APP_CONFIG && window.APP_CONFIG.GAS_URL) || "";
+    if (!gasUrl) {
+      console.error("[config] Brak GAS_URL - sprawdz zmienne srodowiska Netlify.");
+      pokazBladKonfiguracji();
+    } else {
+      frame.src = gasUrl + "?deviceId=" + encodeURIComponent(deviceId);
+    }
 
     function readSafeAreaInsets() {
       var probe = document.createElement("div");
@@ -680,70 +705,6 @@
       }
     });
   </script>
-
-
-
-
-<script>
-// === NAPRAWA 2026-10: _wypelnijSelectAdmNotif z fallbackiem serwerowym ===
-(function () {
-  if (window.__admNotifFixV2) return;
-  window.__admNotifFixV2 = true;
-
-  window._wypelnijSelectAdmNotif = function () {
-    var sel = document.getElementById('adm-notif-user');
-    if (!sel) return;
-    var prev = sel.value || '';
-    var lista = (typeof kandydaciGlobalni !== 'undefined' && kandydaciGlobalni)
-      ? kandydaciGlobalni.slice()
-      : [];
-
-    function _renderuj(items) {
-      items.sort(function (a, b) {
-        return String(a.imie || '').localeCompare(String(b.imie || ''), 'pl');
-      });
-      var opts = ['<option value="">— wybierz odbiorcę —</option>'];
-      items.forEach(function (k) {
-        var id = String(k.id || '').trim();
-        if (!id) return;
-        var imie = String(k.imie || id).replace(/</g, '&lt;');
-        opts.push('<option value="' + id.replace(/"/g, '&quot;') + '">' +
-          imie + ' (ID ' + id + ')</option>');
-      });
-      sel.innerHTML = opts.join('');
-      if (prev) sel.value = prev;
-    }
-
-    if (lista.length) {
-      _renderuj(lista.map(function (k) { return { id: k[0], imie: k[1] }; }));
-      return;
-    }
-
-    sel.innerHTML = '<option value="">— ładowanie... —</option>';
-    if (typeof google === 'undefined' || !google.script || !google.script.run) {
-      sel.innerHTML = '<option value="">— brak połączenia —</option>';
-      return;
-    }
-    google.script.run
-      .withSuccessHandler(function (res) {
-        var items = (res && res.lista) ? res.lista : [];
-        if (!items.length) {
-          sel.innerHTML = '<option value="">— brak osób —</option>';
-          return;
-        }
-        _renderuj(items);
-      })
-      .withFailureHandler(function () {
-        sel.innerHTML = '<option value="">— błąd ładowania —</option>';
-      })
-      .getListaMinistrantowDoStatystyk(
-        (typeof aktualnyUserId !== 'undefined' ? aktualnyUserId : '')
-      );
-  };
-
-  console.log('[ADM-NOTIF-FIX v2] override _wypelnijSelectAdmNotif zainstalowany');
-})();
-</script>
 
 <!-- PUSH-FIX-V1 -->
 <script>

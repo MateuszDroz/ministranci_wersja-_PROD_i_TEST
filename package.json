@@ -1,0 +1,11 @@
+{
+  "name": "ministranci-panel",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Panel ministrantów - warstwa Netlify (index.html + iframe GAS)",
+  "scripts": {
+    "build": "node build-config.mjs",
+    "test": "node --test"
+  }
+}

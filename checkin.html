@@ -94,7 +94,7 @@
     <p class="sub">Wpisz tylko swoje ID — obecność zaliczy się po weryfikacji, że jesteś przy kościele (GPS).</p>
     <p class="geo-hint">📍 Wymagana lokalizacja w pobliżu kościoła</p>
 
-    <form id="checkin-form" onsubmit="event.preventDefault(); wyslij();">
+    <form id="checkin-form">
       <label for="cid">ID</label>
       <input
         type="text"
@@ -128,7 +128,7 @@
 
   <script>
     // === URL wdrożenia GAS — z config.js (env Netlify), ten sam co w index.html ===
-    var GAS = window.APP_CONFIG.GAS_URL;
+    var GAS = (window.APP_CONFIG && window.APP_CONFIG.GAS_URL) || "";
 
     var errEl = document.getElementById("err");
     var okEl = document.getElementById("ok");
@@ -168,6 +168,10 @@
     }
 
     function wyslij(kodWymuszony) {
+      if (!GAS) {
+        showErr("Brak konfiguracji aplikacji (GAS_URL). Sprawdź zmienne środowiska w Netlify.");
+        return;
+      }
       if (inFlight) return;
       inFlight = true;
       hideAll();
@@ -227,13 +231,7 @@
               if (res.blad === "wybor_wymagany" && res.opcje && res.opcje.length) {
                 showErr(res.wiadomosc || "Wybierz nabożeństwo, na które przyszedłeś.", true);
                 opcjeWrap.style.display = "block";
-                opcjeBox.innerHTML = res.opcje.map(function (o) {
-                  var kod = String(o.kod || "").replace(/'/g, "\\'");
-                  var nazwa = String(o.nazwaLcd || o.nazwa || "Nabożeństwo").replace(/</g, "&lt;");
-                  var pkt = (o.punkty != null ? o.punkty : "?");
-                  return '<button type="button" class="opt" onclick="wyslij(\'' + kod + '\')">' +
-                         nazwa + ' <span style="opacity:.75">(+' + pkt + ' pkt)</span></button>';
-                }).join("");
+                pokazOpcje(res.opcje);
                 return;
               }
 
@@ -267,6 +265,29 @@
         { enableHighAccuracy: true, timeout: 15000, maximumAge: 30000 }
       );
     }
+
+    // Lista nabożeństw do wyboru. Budujemy elementy w DOM (bez sklejania HTML),
+    // bo kod nabożeństwa może zawierać znaki specjalne i wtedy przycisk nie działał.
+    function pokazOpcje(opcje) {
+      opcjeBox.textContent = "";
+      opcje.forEach(function (o) {
+        var kod = String(o.kod || "");
+        var nazwa = String(o.nazwaLcd || o.nazwa || "Nabożeństwo");
+        var pkt = (o.punkty != null ? o.punkty : "?");
+        var btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "opt";
+        btn.textContent = nazwa + " (+" + pkt + " pkt)";
+        btn.addEventListener("click", function () { wyslij(kod); });
+        opcjeBox.appendChild(btn);
+      });
+    }
+
+    // Wysyłanie formularza (Enter albo przycisk) — jeden handler, bez inline onclick.
+    document.getElementById("checkin-form").addEventListener("submit", function (e) {
+      e.preventDefault();
+      wyslij();
+    });
 
     // Autofocus na polu ID (wygodne na telefonie)
     window.addEventListener("load", function () {

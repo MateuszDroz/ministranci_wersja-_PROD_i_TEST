@@ -68,7 +68,15 @@
     "use strict";
 
     // Ten sam adres wdrożenia GAS co w index.html — z config.js (env Netlify).
-    var GAS_BASE = window.APP_CONFIG.GAS_URL;
+    var GAS_BASE = (window.APP_CONFIG && window.APP_CONFIG.GAS_URL) || "";
+    if (!GAS_BASE) {
+      var bladCfg = document.getElementById("blad");
+      if (bladCfg) {
+        bladCfg.textContent = "Brak konfiguracji aplikacji (GAS_URL). Sprawdź zmienne środowiska w Netlify.";
+        bladCfg.style.display = "block";
+      }
+      return;
+    }
 
     var COOKIE_DAYS = 365;
 
@@ -168,7 +176,6 @@
     frame.addEventListener("load", function () {
       gotowe = true;
       ladowanie.classList.add("gotowe");
-      dzialajKladke();
     });
 
     setTimeout(function () {
@@ -214,9 +221,6 @@
         odpowiedz(e.source, { type: "LS_ALL", data: storageGetAll() });
       }
     });
-
-    // Jeśli strona GAS prosi o odświeżenie — przeładuj iframe.
-    function dzialajKladke() {}
   })();
   </script>
 </body>
