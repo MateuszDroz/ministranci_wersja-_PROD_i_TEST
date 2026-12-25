@@ -1,0 +1,7 @@
+# Lokalna konfiguracja (generowana z env) - NIE commitowac
+config.js
+.env
+
+# Netlify / system
+.netlify/
+desktop.ini

@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>Odbicie obecności · Ministranci</title>
+  <script src="/config.js"></script>
+
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+  <link rel="manifest" href="/manifest.webmanifest">
+
+  <meta name="theme-color" content="#0a1628">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Odbicie">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html, body {
+      width: 100%; height: 100%; overflow: hidden;
+      background: #f0f2f5;
+      -webkit-text-size-adjust: 100%;
+      text-size-adjust: 100%;
+    }
+    #gas-frame {
+      position: fixed; inset: 0;
+      width: 100%; height: 100%;
+      border: 0; display: block;
+      background: #e7e6dc;
+      z-index: 1;
+    }
+    #ladowanie {
+      position: fixed; inset: 0; z-index: 2;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px;
+      background: #e7e6dc;
+      color: #1c1e21; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      transition: opacity .25s ease;
+    }
+    #ladowanie.gotowe { opacity: 0; pointer-events: none; }
+    #ladowanie .ikona {
+      width: 60px; height: 60px; border-radius: 16px; font-size: 32px;
+      background: linear-gradient(135deg, #1877f2, #0f5cc7); color: #fff;
+      box-shadow: 0 6px 18px rgba(24,119,242,.4);
+      display: flex; align-items: center; justify-content: center;
+    }
+    #ladowanie p { font-size: 15px; font-weight: 700; color: #65676b; }
+    #blad {
+      display: none; max-width: 340px; text-align: center; font-size: 14px;
+      line-height: 1.5; color: #c91835;
+    }
+  </style>
+</head>
+<body>
+  <iframe id="gas-frame" title="Odbicie obecności" allow="fullscreen; screen-wake-lock; clipboard-write" allowfullscreen
+          referrerpolicy="no-referrer-when-downgrade"></iframe>
+
+  <div id="ladowanie">
+    <div class="ikona">M</div>
+    <p>Ładowanie listy…</p>
+    <p id="blad">Nie udało się połączyć z aplikacją Google. Sprawdź internet i odśwież stronę.</p>
+  </div>
+
+  <script>
+  (function () {
+    "use strict";
+
+    // Ten sam adres wdrożenia GAS co w index.html — z config.js (env Netlify).
+    var GAS_BASE = window.APP_CONFIG.GAS_URL;
+
+    var COOKIE_DAYS = 365;
+
+    function cookieSet(key, value) {
+      try {
+        var d = new Date();
+        d.setDate(d.getDate() + COOKIE_DAYS);
+        document.cookie = encodeURIComponent("minist_" + key) + "=" + encodeURIComponent(value) +
+          "; expires=" + d.toUTCString() + "; path=/; SameSite=Lax";
+      } catch (e) {}
+    }
+    function cookieGet(key) {
+      try {
+        var szukaj = encodeURIComponent("minist_" + key) + "=";
+        var czesci = document.cookie.split(";");
+        for (var i = 0; i < czesci.length; i++) {
+          var c = czesci[i].trim();
+          if (c.indexOf(szukaj) === 0) return decodeURIComponent(c.substring(szukaj.length));
+        }
+      } catch (e) {}
+      return null;
+    }
+    function cookieRemove(key) {
+      try {
+        document.cookie = encodeURIComponent("minist_" + key) +
+          "=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/; SameSite=Lax";
+      } catch (e) {}
+    }
+
+    function storageGet(key) {
+      var v = null;
+      try { v = localStorage.getItem(key); } catch (e) {}
+      if (!v) {
+        v = cookieGet(key);
+        if (v) { try { localStorage.setItem(key, v); } catch (e) {} }
+      }
+      return v;
+    }
+    function storageSet(key, value) {
+      try { localStorage.setItem(key, value); } catch (e) {}
+      cookieSet(key, value);
+    }
+    function storageRemove(key) {
+      try { localStorage.removeItem(key); } catch (e) {}
+      cookieRemove(key);
+    }
+    function storageGetAll() {
+      var wynik = {};
+      try {
+        for (var i = 0; i < localStorage.length; i++) {
+          var k = localStorage.key(i);
+          wynik[k] = localStorage.getItem(k);
+        }
+      } catch (e) {}
+      try {
+        var czesci = document.cookie.split(";");
+        for (var c = 0; c < czesci.length; c++) {
+          var cz = czesci[c].trim();
+          var eq = cz.indexOf("=");
+          if (eq < 0) continue;
+          var ck = decodeURIComponent(cz.substring(0, eq));
+          if (ck.indexOf("minist_") !== 0) continue;
+          var v = decodeURIComponent(cz.substring(eq + 1));
+          var raw = ck.substring(7);
+          if (raw && wynik[raw] == null) wynik[raw] = v;
+        }
+      } catch (e) {}
+      if (!wynik["device_id"]) {
+        var did = "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, function (ch) {
+          var r = Math.random() * 16 | 0;
+          return (ch === "x" ? r : (r & 0x3 | 0x8)).toString(16);
+        });
+        wynik["device_id"] = did;
+        storageSet("device_id", did);
+      }
+      return wynik;
+    }
+
+    var frame = document.getElementById("gas-frame");
+    var ladowanie = document.getElementById("ladowanie");
+    var bladEl = document.getElementById("blad");
+    var gotowe = false;
+
+    var deviceId = storageGet("device_id");
+    if (!deviceId) {
+      deviceId = storageGetAll()["device_id"];
+    }
+
+    function adres() {
+      var q = "?view=tablet";
+      if (deviceId) q += "&deviceId=" + encodeURIComponent(deviceId);
+      return GAS_BASE + q;
+    }
+
+    frame.src = adres();
+
+    frame.addEventListener("load", function () {
+      gotowe = true;
+      ladowanie.classList.add("gotowe");
+      dzialajKladke();
+    });
+
+    setTimeout(function () {
+      if (!gotowe) {
+        bladEl.style.display = "block";
+      }
+    }, 12000);
+
+    // Wysokość powłoki (bez czarnych pasów na iOS).
+    function dopasuj() {
+      var h = window.innerHeight || document.documentElement.clientHeight;
+      if (!h) return;
+      document.documentElement.style.height = h + "px";
+      document.body.style.height = h + "px";
+      frame.style.height = h + "px";
+    }
+    dopasuj();
+    window.addEventListener("resize", dopasuj);
+    window.addEventListener("orientationchange", function () {
+      setTimeout(dopasuj, 120);
+      setTimeout(dopasuj, 400);
+    });
+
+    // Most pamięci: strona GAS nie ma własnego localStorage w iframe (Safari).
+    function odpowiedz(source, payload) {
+      try { if (source) source.postMessage(payload, "*"); } catch (e) {}
+      try { frame.contentWindow.postMessage(payload, "*"); } catch (e) {}
+    }
+
+    window.addEventListener("message", function (e) {
+      var m = e.data;
+      if (!m || !m.type) return;
+
+      if (m.type === "LS_SET" && m.key) {
+        storageSet(m.key, m.value == null ? "" : String(m.value));
+      } else if (m.type === "LS_REMOVE" && m.key) {
+        storageRemove(m.key);
+      } else if (m.type === "LS_GET" && m.key) {
+        var v = storageGet(m.key);
+        if (m.key === "device_id" && !v) v = deviceId;
+        odpowiedz(e.source, { type: "LS_RESULT", key: m.key, value: v, reqId: m.reqId });
+      } else if (m.type === "LS_GET_ALL") {
+        odpowiedz(e.source, { type: "LS_ALL", data: storageGetAll() });
+      }
+    });
+
+    // Jeśli strona GAS prosi o odświeżenie — przeładuj iframe.
+    function dzialajKladke() {}
+  })();
+  </script>
+</body>
+</html>

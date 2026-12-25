@@ -1,0 +1,9 @@
+[build]
+  publish = "."
+  command = "node build-config.mjs"
+
+[[redirects]]
+  from = "/.well-known/mojecertpl/verification"
+  to = "/well-known/mojecertpl/verification.txt"
+  status = 200
+  force = true

@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="pl" data-theme="login">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="robots" content="noindex">
+  <title>Nie ma takiej strony · Panel Ministrantów</title>
+
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png">
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <meta name="theme-color" content="#0a1628">
+
+  <style>
+    :root {
+      --bg: #0a1628;
+      --text: #e8eef7;
+      --muted: #9fb0c6;
+      --hero: #75a9f5;
+      --primary: #1877f2;
+      --primary-hover: #166fe5;
+      --secondary: rgba(255, 255, 255, 0.06);
+      --secondary-text: #e8eef7;
+      --secondary-line: rgba(255, 255, 255, 0.15);
+      --row-line: rgba(255, 255, 255, 0.12);
+    }
+    html[data-theme="dark"] {
+      --bg: #18191a;
+      --muted: #a5a9ae;
+      --hero: #6ea8ff;
+      --secondary: #3a3b3c;
+      --secondary-text: #e8eef7;
+      --secondary-line: transparent;
+      --row-line: rgba(255, 255, 255, 0.10);
+    }
+    html[data-theme="light"] {
+      --bg: #f0f2f5;
+      --text: #1c1e21;
+      --muted: #65676b;
+      --hero: #3a72c8;
+      --secondary: #e4e6eb;
+      --secondary-text: #1c1e21;
+      --secondary-line: transparent;
+      --row-line: rgba(0, 0, 0, 0.10);
+    }
+
+    * { box-sizing: border-box; }
+    html, body { min-height: 100%; margin: 0; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      min-height: 100vh;
+      position: relative;
+    }
+
+    .brand {
+      position: absolute;
+      top: 0;
+      left: 0;
+      padding: 20px 22px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .brand span { margin-right: 8px; }
+
+    main {
+      width: min(100%, 540px);
+      margin: 0 auto;
+      padding: 0 22px;
+    }
+
+    .numer {
+      margin: 0 0 16px;
+      font-size: clamp(84px, 19vw, 152px);
+      font-weight: 200;
+      letter-spacing: -0.075em;
+      line-height: 0.86;
+      color: var(--hero);
+      font-variant-numeric: lining-nums;
+    }
+    .kreska {
+      width: 54px;
+      height: 3px;
+      border-radius: 2px;
+      background: var(--primary);
+      margin: 0 0 26px;
+    }
+
+    h1 {
+      margin: 0 0 10px;
+      font-size: 24px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      line-height: 1.25;
+    }
+    .opis {
+      margin: 0 0 32px;
+      font-size: 14px;
+      line-height: 1.55;
+      color: var(--muted);
+    }
+
+    .akcje { display: flex; flex-direction: column; }
+    .akcje a {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 15px 16px;
+      border-top: 1px solid var(--row-line);
+      color: var(--text);
+      text-decoration: none;
+      font-size: 15px;
+      font-weight: 600;
+      font-family: inherit;
+      transition: background .12s ease;
+    }
+    .akcje a:last-child { border-bottom: 1px solid var(--row-line); }
+    .akcje a:hover { background: var(--secondary); }
+    .akcje a:focus-visible { outline: 2px solid var(--primary); outline-offset: -2px; }
+    .znak {
+      width: 30px;
+      height: 30px;
+      border-radius: 9px;
+      display: grid;
+      place-items: center;
+      font-size: 15px;
+      flex: none;
+      background: var(--secondary);
+      border: 1px solid var(--secondary-line);
+    }
+    .akcje a.główny .znak { background: var(--primary); border-color: var(--primary); color: #fff; }
+    .podpis { font-size: 12px; font-weight: 400; color: var(--muted); margin-left: auto; }
+
+    @media (max-width: 480px) {
+      .podpis { display: none; }
+    }
+  </style>
+
+  <script>
+    (function () {
+      var motyw = null;
+      try { motyw = localStorage.getItem('theme'); } catch (e) {}
+      if (!motyw) {
+        try {
+          var cz = document.cookie.split(';');
+          for (var i = 0; i < cz.length; i++) {
+            var c = cz[i].trim();
+            if (c.indexOf('minist_theme=') === 0) motyw = decodeURIComponent(c.substring(13));
+          }
+        } catch (e2) {}
+      }
+      var nazwa = motyw === 'dark' ? 'dark' : (motyw === 'light' ? 'light' : 'login');
+      document.documentElement.setAttribute('data-theme', nazwa);
+      var meta = document.querySelector('meta[name="theme-color"]');
+      if (meta) meta.setAttribute('content', nazwa === 'dark' ? '#18191a' : nazwa === 'light' ? '#f0f2f5' : '#0a1628');
+    })();
+  </script>
+</head>
+<body>
+  <header class="brand"><span aria-hidden="true">⛪</span>Panel Ministrantów</header>
+
+  <main>
+    <p class="numer" aria-label="Błąd 404">404</p>
+    <div class="kreska" aria-hidden="true"></div>
+    <h1>Nie ma takiej strony</h1>
+    <p class="opis">Adres, pod który wszedłeś, nie istnieje. Możliwe, że link jest nieaktualny.</p>
+
+    <nav class="akcje" aria-label="Dokąd dalej">
+      <a class="główny" href="/">
+        <span class="znak" aria-hidden="true">⌂</span>
+        <span>Wróć do panelu</span>
+        <span class="podpis" id="podpis-host"></span>
+      </a>
+      <a href="/checkin.html">
+        <span class="znak" aria-hidden="true">✓</span>
+        <span>Check-in</span>
+        <span class="podpis">/checkin.html</span>
+      </a>
+    </nav>
+  </main>
+  <script>
+    (function () {
+      var el = document.getElementById('podpis-host');
+      if (el) el.textContent = location.host;
+    })();
+  </script>
+</body>
+</html>
