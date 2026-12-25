@@ -30,7 +30,8 @@ test("repo nie zawiera kluczy API", () => {
   const pliki = trackedFiles();
   const problemy = [];
   for (const plik of pliki) {
-    if (plik === "testy/struktura.test.mjs") continue; // ten plik opisuje wzorce
+    if (plik.startsWith("testy/")) continue; // pliki testow moga zawierac przykladowe wartosci
+    if (plik === ".env.example") continue; // wzor z zerami
     const pelna = path.join(REPO, plik);
     if (!existsSync(pelna)) continue;
     let tekst;
